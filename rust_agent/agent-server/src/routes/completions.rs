@@ -6,6 +6,7 @@ use axum::Json;
 use tracing::info;
 
 use crate::error::AppError;
+use crate::routes::ibn_intent::handle_ts_intent;
 use crate::state::AppState;
 
 /// `POST /v1/chat/completions` — transparent, OpenAI-compatible proxy to the
@@ -20,6 +21,24 @@ pub async fn chat_completions(
     let selector = body.get("model").and_then(|m| m.as_str());
     let stream = body.get("stream").and_then(|s| s.as_bool()).unwrap_or(false);
     let client = state.registry.resolve(selector);
+
+    // Extract the last user message to check for TS intents
+    if let Some(messages) = body.get("messages").and_then(|m| m.as_array()) {
+        if let Some(last) = messages.last() {
+            if let Some(role) = last.get("role").and_then(|r| r.as_str()) {
+                if role == "user" {
+                    if let Some(content) = last.get("content").and_then(|c| c.as_str()) {
+                        let content_lower = content.to_lowercase();
+                        // Simple heuristic for Traffic Steering intent
+                        if (content_lower.contains("traffic") || content_lower.contains("steer") || content_lower.contains("prioritize"))
+                            && content_lower.contains("cell") {
+                            return handle_ts_intent(state.clone(), client, content.to_string(), stream).await;
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     info!(backend = %client.alias(), stream, "proxying /v1/chat/completions");
 

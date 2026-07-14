@@ -4,6 +4,7 @@ pub mod embeddings;
 pub mod finance;
 pub mod health;
 pub mod ibn;
+pub mod ibn_intent;
 pub mod metrics;
 pub mod models;
 pub mod oran;
