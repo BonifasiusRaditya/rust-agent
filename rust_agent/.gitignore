@@ -1,0 +1,22 @@
+# Build artifacts (redirected via .cargo/config.toml, but just in case)
+/target/
+
+# Environment files with real secrets
+.env
+
+# Runtime data (finance log, etc.)
+/agent-server/data/
+/data/
+
+# Local embedding model cache
+/.fastembed_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store

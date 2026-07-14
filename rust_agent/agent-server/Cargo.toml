@@ -1,0 +1,43 @@
+[package]
+name = "agent-server"
+version = "0.2.0"
+edition = "2021"
+description = "Rust agent-server: deterministic execution & routing gateway for the LLM-for-AI-RAN system (BMW Lab, NTUST)"
+
+[[bin]]
+name = "agent-server"
+path = "src/main.rs"
+
+[dependencies]
+# Web framework
+axum = { version = "0.8", features = ["json"] }
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+# HTTP client for vLLM / O-Cloud (stream feature enables SSE passthrough)
+reqwest = { version = "0.12", features = ["json", "stream"] }
+
+# Streaming helpers
+futures-util = "0.3"
+tokio-stream = "0.1"
+bytes = "1"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Configuration
+dotenvy = "0.15"
+
+# Utilities
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Embedding model (runs locally, no external server needed).
+# Uses all-MiniLM-L6-v2 (384-dim, ~90MB download on first start).
+fastembed = { version = "5", features = ["hf-hub-native-tls"] }

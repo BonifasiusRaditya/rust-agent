@@ -1,0 +1,4 @@
+# Redirect build artifacts outside of OneDrive to avoid file-locking conflicts
+# during compilation (OneDrive tries to sync .o/.rmeta files mid-build).
+[build]
+target-dir = "C:\\rust-target\\ai-ran-agent"

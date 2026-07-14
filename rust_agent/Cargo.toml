@@ -1,0 +1,5 @@
+[workspace]
+members = [
+    "agent-server",
+]
+resolver = "2"
